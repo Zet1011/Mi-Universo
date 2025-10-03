@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceHeart❤️</title>
+  <style>
+    body, html {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden; background: black;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Fondo estrellas */
+    canvas#stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    /* Loader */
+    #loader-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader-container.hidden {
+      opacity: 0; visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-heart {
+      width: 80px; height: 80px;
+      background: red; position: relative;
+      transform: rotate(-45deg);
+      animation: pulse 1.5s infinite;
+      margin-bottom: 20px;
+    }
+    .loader-heart::before, .loader-heart::after {
+      content: "";
+      width: 80px; height: 80px;
+      background: red; border-radius: 50%;
+      position: absolute;
+    }
+    .loader-heart::before { top: -40px; left: 0; }
+    .loader-heart::after { top: 0; left: 40px; }
+
+    @keyframes pulse {
+      0% { transform: rotate(-45deg) scale(1); }
+      50% { transform: rotate(-45deg) scale(1.2); }
+      100% { transform: rotate(-45deg) scale(1); }
+    }
+
+    .progress-bar-container {
+      width: 250px; height: 8px;
+      border: 1px solid red; border-radius: 5px;
+      overflow: hidden; margin: 10px 0;
+    }
+    #progress-bar {
+      width: 0%; height: 100%;
+      background: red; transition: width 0.2s ease;
+    }
+    #progress-text { color: white; font-size: 14px; }
+
+    /* Modal */
+    .modal-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex; justify-content: center; align-items: center;
+      z-index: 10; opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .modal-container.active {
+      opacity: 1; pointer-events: auto;
+    }
+    .modal-content {
+      display: flex;
+      background: rgba(15, 15, 30, 0.9);
+      color: white;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: left;
+      max-width: 800px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.4);
+      position: relative;
+      z-index: 2;
+      transform: scale(0.8);
+      transition: transform 0.5s ease;
+    }
+    .modal-container.active .modal-content {
+      transform: scale(1);
+    }
+    .modal-content img {
+      width: 5cm; height: 7cm;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-right: 25px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.5);
+    }
+    .text-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .text-content h2 {
+      font-size: 1.6rem;
+      margin-bottom: 15px;
+      color: #ffb3c6;
+      text-shadow: 0 0 10px #ff4d6d;
+    }
+    .text-content p {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+    .text-content .love {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #ff4d6d;
+      text-shadow: 0 0 10px #fff;
+    }
+    .close-button {
+      position: absolute;
+      top: 15px; right: 20px;
+      font-size: 2rem;
+      color: white; cursor: pointer;
+    }
+
+    /* Corazón que aparece después */
+    #return-heart {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, white, pink, #ff4d6d);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255,192,203,0.8);
+      cursor: pointer;
+      z-index: 5;
+      display: none;
+      animation: heartbeat 1.5s infinite;
+    }
+    #return-heart::before, #return-heart::after {
+      content: "";
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, white, pink, #ff4d6d);
+      border-radius: 50%;
+      position: absolute;
+    }
+    #return-heart::before { top: -50px; left: 0; }
+    #return-heart::after { top: 0; left: 50px; }
+
+    @keyframes heartbeat {
+      0% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+      50% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.2); }
+      100% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+    }
+
+    /* Botón de música */
+    #music-control {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      background: rgba(255, 77, 109, 0.9);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 0 10px rgba(255,255,255,0.6);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo estrellas -->
+  <canvas id="stars"></canvas>
+
+  <!-- Loader -->
+  <div id="loader-container">
+    <div class="loader-heart"></div>
+    <div class="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+    <p id="progress-text">Cargando universo... <span id="progress-percent">0%</span></p>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalContainer" class="modal-container">
+    <div class="modal-content">
+      <span class="close-button">×</span>
+      <img src="NosotrosSM.jpg" alt="Foto de nosotros">
+      <div class="text-content">
+        <h2>Sos mi universo más hermoso</h2>
+        <p>Sos el regalo más valioso que me dio Dios en esta vida.</p>
+        <p class="love">Te Amo ❤️</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corazón para volver a abrir -->
+  <div id="return-heart"></div>
+
+  <!-- Audio local -->
+  <audio id="bg-music" loop autoplay>
+    <source src="nohaynadiemas.mp3.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <!-- Botón de música -->
+  <button id="music-control">🔊 Pausar</button>
+
+  <script>
+    // Loader progresivo
+    const loaderContainer = document.getElementById("loader-container");
+    const progressBar = document.getElementById("progress-bar");
+    const progressPercent = document.getElementById("progress-percent");
+    const modalContainer = document.getElementById("modalContainer");
+    const returnHeart = document.getElementById("return-heart");
+    const music = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-control");
+
+    let progress = 0;
+    const fakeLoading = setInterval(() => {
+      if (progress < 100) {
+        progress += 2;
+        progressBar.style.width = progress + "%";
+        progressPercent.textContent = progress + "%";
+      } else {
+        clearInterval(fakeLoading);
+        loaderContainer.classList.add("hidden");
+        modalContainer.classList.add("active");
+      }
+    }, 80);
+
+    // Cerrar modal y mostrar corazón
+    document.querySelector(".close-button").onclick = () => {
+      modalContainer.classList.remove("active");
+      returnHeart.style.display = "block";
+    };
+
+    // Click en el corazón para volver a mostrar modal
+    returnHeart.onclick = () => {
+      returnHeart.style.display = "none";
+      modalContainer.classList.add("active");
+    };
+
+    // Botón música
+    let playing = true;
+    musicBtn.onclick = () => {
+      if (playing) {
+        music.pause();
+        musicBtn.textContent = "🔇 Reproducir";
+      } else {
+        music.play();
+        musicBtn.textContent = "🔊 Pausar";
+      }
+      playing = !playing;
+    };
+
+    // Estrellas en movimiento
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.5,
+        speed: Math.random() * 0.5 + 0.2
+      });
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+          star.y = 0;
+          star.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+  </script>
+</body>
+</html>
